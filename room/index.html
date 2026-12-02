@@ -399,8 +399,8 @@ summary::-webkit-details-marker{display:none}
 
 <script>
 {
-const TEAM=['Ahmed','Hana','Hussam','Marie','Loay','Garadiny'];
-const COL={Ahmed:'#F6D2D0',Hana:'#FFDCC8',Hussam:'#CFDCC6',Marie:'#F6A878',Loay:'#EADBC2',Garadiny:'#D9CDE8'};
+const TEAM=['Ahmed','Hana','Hussam','Loay','Garadiny'];
+const COL={Ahmed:'#F6D2D0',Hana:'#FFDCC8',Hussam:'#CFDCC6',Loay:'#EADBC2',Garadiny:'#D9CDE8'};
 const TS=['Not started','In progress','Waiting','Blocked','Done'];
 const DS=['Not started','In progress','Decided'];
 const QS=['To source','Quote requested','Quote received','Approved','Dropped'];
@@ -415,7 +415,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let me=ls.get('otc-me')||'';
+let me=ls.get('otc-me')||'';if(me&&!TEAM.includes(me))me='';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
 const dt=d=>Date.parse(d+'T12:00:00+04:00');
 const fmtD=d=>d?new Date(dt(d)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Dubai'}):'';
@@ -593,7 +593,7 @@ async function saveSheet(){if(!open)return;
 /* ---------- chat and memory ---------- */
 function chatHTML(m){const u=m.role==='user';return `<div class="m ${u?'u':'a'}"><div class="who">${u?esc(m.who||'Someone'):'Project room'} · ${esc(ago(m.at))}${!u&&m.id?` <button class="pin" data-pin="${esc(m.id)}">Save to memory</button>`:''}</div><div class="bub">${md(m.text)}</div></div>`}
 function drawChat(){const box=$('msgs');const near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
- if(!S.chat.length&&!busy){box.innerHTML=`<div class="m a"><div class="bub">I know the whole plan: every task, decision and quote, who owns it and what it depends on. Ask me anything, or tell me what changed and I'll update the tracker. Anything the team should keep, I save to team memory.</div></div><div class="sugg">${["What's overdue or at risk today?","What does Marie need to close before Friday's quote deadline?","Summarize the blockers for Saturday's review","Draft a short WhatsApp update for the team"].map(s=>`<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;return}
+ if(!S.chat.length&&!busy){box.innerHTML=`<div class="m a"><div class="bub">I know the whole plan: every task, decision and quote, who owns it and what it depends on. Ask me anything, or tell me what changed and I'll update the tracker. Anything the team should keep, I save to team memory.</div></div><div class="sugg">${["What's overdue or at risk today?","What does Loay need to close before Friday's quote deadline?","Summarize the blockers for Saturday's review","Draft a short WhatsApp update for the team"].map(s=>`<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;return}
  box.innerHTML=S.chat.map(chatHTML).join('')+(busy?`<div class="m a" id="live"><div class="who">Project room</div><div class="bub" id="liveB"><span class="typing"><i></i><i></i><i></i></span></div><div class="tool" id="liveT"></div></div>`:'');
  if(near||busy)box.scrollTop=box.scrollHeight}
 function drawMem(){$('mem').innerHTML=`<p class="muted" style="margin:0 0 4px;font-size:14px">Facts the room keeps for everyone. The assistant reads all of these before every answer.</p><form id="memF" style="display:flex;gap:8px;margin-bottom:8px"><input class="in" id="memIn" placeholder="Add something the team should remember" style="margin:0" ${canWrite?'':'disabled'}><button class="btn solid" ${canWrite?'':'disabled'}>Add</button></form>`+(S.mem.length?S.mem.map(m=>`<div class="memli"><div>${linkRefs(esc(m.text))}<small>${esc(m.who)} · ${esc(ago(m.at))}</small></div>${canWrite?`<button data-forget="${esc(m.id)}" aria-label="Forget this">×</button>`:''}</div>`).join(''):'<p class="empty">Nothing saved yet.</p>')}
@@ -606,7 +606,7 @@ function ctx(){
  const M=S.mem.slice().reverse().map(m=>`- ${m.text} (${m.who}, ${new Date(m.at).toISOString().slice(0,10)})`).join('\n')||'- none yet';
  const A=S.act.slice(0,25).map(a=>`- ${new Date(a.at).toISOString().slice(0,16)} ${a.who}: ${a.text}`).join('\n')||'- none yet';
  const now=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date());
- return `You are the project manager inside the shared tracker for "Off the Clock", the talabat and Instashop year-end beach party at Nikki Beach Dubai on Friday 11 December 2026 (doors 16:00, close 23:30, 800 to 1,000 guests). The agency team: Ahmed (approves supplier commitments and scope changes), Hana (client and content), Hussam (tracker, registration, staffing, Egypt supplies), Marie (production and decor), Loay (ground research and support), Garadiny (activities, supports Egypt sourcing).
+ return `You are the project manager inside the shared tracker for "Off the Clock", the talabat and Instashop year-end beach party at Nikki Beach Dubai on Friday 11 December 2026 (doors 16:00, close 23:30, 800 to 1,000 guests). The agency team: Ahmed (approves supplier commitments and scope changes), Hana (client and content), Hussam (tracker, registration, staffing, Egypt supplies), Loay (all suppliers: sourcing, pricing, supplier confirmations and ground checks in Dubai), Garadiny (design and set-up: layout, decor look, technical plan, load-in and load-out; also leads activities and supports Egypt sourcing).
 It is now ${now} in Dubai. You are talking with ${me||'a team member'}. Earlier messages in this chat come from different team members; each user message starts with their name.
 
 Working rules: a supplier quote is not a confirmed booking. Optional items stay conditional. Only Ahmed approves commitments and scope changes, so never mark a quote Approved or a decision Decided on someone's behalf unless the message says it was approved or decided. Owners update their own rows; new tasks start Not started.
